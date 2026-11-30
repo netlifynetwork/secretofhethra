@@ -1,0 +1,59 @@
+name: Package Secret of Hethra (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  package-windows:
+    # Requires a self-hosted Windows runner with Unreal Engine 5.8.4 installed.
+    runs-on: [self-hosted, Windows, UnrealEngine]
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Validate Unreal installation
+        shell: pwsh
+        run: |
+          if (-not $env:UE_ROOT) {
+            throw "Set UE_ROOT on this runner to the Unreal Engine 5.8.4 installation directory."
+          }
+          $uat = Join-Path $env:UE_ROOT "Engine\Build\BatchFiles\RunUAT.bat"
+          if (-not (Test-Path $uat)) {
+            throw "RunUAT.bat not found at $uat"
+          }
+          Write-Host "Using Unreal Engine at $env:UE_ROOT"
+
+      - name: Build, cook and package Win64
+        shell: pwsh
+        run: |
+          $uat = Join-Path $env:UE_ROOT "Engine\Build\BatchFiles\RunUAT.bat"
+          $project = Join-Path $env:GITHUB_WORKSPACE "SecretOfHethra.uproject"
+          $archive = Join-Path $env:GITHUB_WORKSPACE "BuildOutput\Windows"
+          & $uat BuildCookRun "-project=$project" -noP4 -platform=Win64 -clientconfig=Shipping -build -cook -stage -pak -archive "-archivedirectory=$archive"
+          if ($LASTEXITCODE -ne 0) { throw "Unreal packaging failed with exit code $LASTEXITCODE" }
+
+      - name: Create checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem "BuildOutput\Windows" -Recurse -File |
+            Get-FileHash -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash)  $($_.Path)" } |
+            Set-Content "BuildOutput\SHA256SUMS.txt"
+
+      - name: Upload packaged build
+        uses: actions/upload-artifact@v4
+        with:
+          name: SecretOfHethra-Windows-${{ github.ref_name }}
+          path: |
+            BuildOutput/Windows/**
+            BuildOutput/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
