@@ -21,9 +21,9 @@ Later milestones expand into vehicles, shops, phone, relationships, districts, s
 
 ## Requirements
 
-- Unreal Engine 5 (exact minor version will be pinned after confirming the installed version)
+- Unreal Engine 5.8.x (target the latest installed 5.8 hotfix; 5.8.4 is the latest hotfix verified for this setup)
 - Windows 10/11 64-bit
-- Visual Studio 2022 with Desktop development with C++ and Game development with C++ workloads
+- Visual Studio 2022 v17.14 or newer, with Desktop development with C++ and Game development with C++ workloads
 - DirectX 12-capable GPU
 
 ## Repository layout
