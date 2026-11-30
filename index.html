@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secret of Hethra — Playable Preview</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,Segoe UI,Arial,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;color:#eef7ff;text-shadow:0 2px 8px #0009}
+.top{position:absolute;top:22px;left:24px;display:flex;gap:12px;align-items:center}.brand{font-size:12px;letter-spacing:.24em;color:#a9c9df}.mission{position:absolute;top:72px;left:24px;width:280px;padding:15px 17px;background:#0b1826b8;border:1px solid #91b6ce40;border-radius:12px;backdrop-filter:blur(12px)}.eyebrow{font-size:10px;letter-spacing:.2em;color:#72d7d0}.mission h2{font-size:16px;margin:7px 0}.mission p{font-size:12px;line-height:1.5;color:#c4d4e1;margin:0}
+.stats{position:absolute;right:24px;top:22px;text-align:right;font-size:11px;letter-spacing:.12em;color:#c2d5e5}.clock{font-size:21px;color:white;letter-spacing:.04em;margin-bottom:4px}
+.bottom{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;white-space:nowrap}.key{padding:7px 10px;border:1px solid #c9e6f466;border-radius:7px;background:#0b1826bd;font-size:11px;color:#dff6ff}.hint{position:absolute;bottom:82px;left:50%;transform:translateX(-50%);padding:11px 17px;background:#071421d9;border:1px solid #73c9d277;border-radius:9px;font-size:13px;opacity:0;transition:opacity .2s}.hint.show{opacity:1}.crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #eafaff;border-radius:50%;transform:translate(-50%,-50%);opacity:.7}
+#intro{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(130deg,#071522eF,#142c40df);color:white;z-index:5;text-align:center;padding:24px}.panel{max-width:570px;padding:38px;border:1px solid #9dc8d655;border-radius:20px;background:#071421a8;box-shadow:0 24px 90px #0008}.panel .logo{font-size:11px;letter-spacing:.35em;color:#79d6d2}.panel h1{font-size:clamp(30px,6vw,54px);letter-spacing:.08em;margin:14px 0 8px}.panel p{color:#c4d6e4;line-height:1.6;font-size:14px}.panel button{pointer-events:auto;border:0;border-radius:9px;padding:14px 24px;background:#80d8d0;color:#09202b;font-weight:800;letter-spacing:.12em;cursor:pointer;margin-top:14px}.small{font-size:11px!important;color:#8faabc!important}
+#toast{position:fixed;left:50%;top:24%;transform:translateX(-50%);padding:13px 20px;background:#071421e8;border:1px solid #8edbd477;border-radius:10px;color:white;opacity:0;transition:opacity .25s;pointer-events:none}#toast.show{opacity:1}
+@media(max-width:600px){.mission{top:70px;left:12px;width:220px;padding:11px}.top{left:12px;top:12px}.stats{right:12px;top:12px}.bottom{bottom:12px;gap:4px}.key{font-size:9px;padding:6px}.hint{bottom:68px}}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div class="top"><div style="width:28px;height:28px;border:1px solid #7edbd2;border-radius:9px;display:grid;place-items:center;color:#7edbd2;font-weight:800">H</div><div class="brand">HETHRA CITY  /  FIELD JOURNAL</div></div>
+ <div class="mission"><div class="eyebrow">CURRENT OBJECTIVE</div><h2 id="objective">Explore the neighbourhood</h2><p id="description">Find the resident near the station entrance. Something about this city feels unusual.</p></div>
+ <div class="stats"><div class="clock" id="clock">17:42</div><div>HETHRA CITY · CLEAR SKIES</div><div style="margin-top:10px">¥ <span id="money">1,250</span></div></div>
+ <div class="crosshair"></div><div class="hint" id="hint">E — Talk</div>
+ <div class="bottom"><span class="key">W A S D · MOVE</span><span class="key">SHIFT · RUN</span><span class="key">SPACE · JUMP</span><span class="key">V · CAMERA</span><span class="key">E · INTERACT</span><span class="key">ESC · CURSOR</span></div>
+</div>
+<div id="toast"></div>
+<div id="intro"><div class="panel"><div class="logo">AN ORIGINAL OPEN-WORLD ADVENTURE</div><h1>SECRET OF HETHRA</h1><p>A quiet evening in Hethra City. Walk the streets, discover hidden places and meet the people who call this city home.</p><p class="small">PLAYABLE WEB PREVIEW · PROTOTYPE 0.1.0</p><button id="start">ENTER HETHRA</button><p class="small">WASD move · Mouse look · Shift run · Space jump · V switch camera · E interact</p></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb9c8);scene.fog=new THREE.Fog(0x9bb9c8,45,180);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,350);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9edff,0x52616b,2.0));const sun=new THREE.DirectionalLight(0xffe2c0,3.2);sun.position.set(-35,55,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const groundMat=mat(0x465d60),roadMat=mat(0x303c46),sideMat=mat(0x8d9b9b),white=mat(0xe7e5d9),glass=mat(0x426779,.25,.45),darkGlass=mat(0x243e50,.2,.5);
+function box(x,y,z,sx,sy,sz,material,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o}
+box(0,-.4,0,240,.8,240,groundMat);
+box(0,.02,0,15,.08,180,roadMat);box(0,.02,0,180,.08,15,roadMat);
+for(let i=-80;i<=80;i+=12){box(i,.075,0,.18,.02,5,white,false);box(0,.075,i,5,.02,.18,white,false)}
+// pavement strips
+for(const s of [-1,1]){box(s*10,.1,0,4,.2,180,sideMat);box(0,.1,s*10,180,.2,4,sideMat)}
+// city blocks, designed silhouettes
+const palettes=[0xc5c2b8,0x9aabb0,0x778d99,0xd0c4b4,0x6e818c,0xb7c2bd];
+for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++){if(Math.abs(x)<=1||Math.abs(z)<=1)continue;const px=x*25+(Math.random()-.5)*3,pz=z*25+(Math.random()-.5)*3,w=13+Math.random()*7,d=13+Math.random()*7,h=8+Math.random()*27;const b=box(px,h/2,pz,w,h,d,mat(palettes[Math.floor(Math.random()*palettes.length)]));b.userData.building=true;
+for(let yy=3;yy<h-1;yy+=3.4){for(let xx=-w/2+1.3;xx<w/2-1;xx+=2.8){const win=box(px+xx,yy,pz+d/2+.04,1.35,1.6,.08,Math.random()>.5?glass:darkGlass,false);win.castShadow=false} }
+box(px,h+.35,pz,w*.55,.7,d*.55,mat(0x596b70));
+}
+// shopfronts and station
+box(-13,3,0,9,6,13,mat(0xb9a58e));box(-13,3,6.58,7,4,.12,darkGlass);box(-13,6.2,0,9,.3,13,mat(0x293d48));
+box(13,2.5,0,9,5,12,mat(0xabb8b6));box(13,2.5,6.08,7,3.5,.12,glass);
+const sign=box(-13,6.4,6.7,8,.7,.25,mat(0x1b3a49)); 
+// trees and street lamps
+function tree(x,z){const trunk= new THREE.Mesh(new THREE.CylinderGeometry(.22,.32,3,8),mat(0x594538));trunk.position.set(x,1.5,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.8,1),mat(0x456f63));crown.position.set(x,4,z);crown.castShadow=true;scene.add(crown)}
+for(let i=-75;i<=75;i+=15){tree(-13,i);tree(13,i);tree(i,-13);tree(i,13)}
+for(let i=-70;i<=70;i+=20){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,5,8),mat(0x35424b));pole.position.set(9,2.5,i);scene.add(pole);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.28,12,8),new THREE.MeshBasicMaterial({color:0xffe8b5}));lamp.position.set(9,5,i);scene.add(lamp)}
+// plaza fountain
+const basin=new THREE.Mesh(new THREE.CylinderGeometry(3,3.3,.65,32),mat(0x84999a));basin.position.set(0,.35,-23);scene.add(basin);const water=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,.12,32),new THREE.MeshStandardMaterial({color:0x55a7b3,metalness:.5,roughness:.2}));water.position.set(0,.73,-23);scene.add(water);const jet=new THREE.Mesh(new THREE.CylinderGeometry(.12,.25,2.5,12),mat(0x9bdde1));jet.position.set(0,1.9,-23);scene.add(jet);
+// player capsule and visual
+const player=new THREE.Group();scene.add(player);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.95,6,12),mat(0x273b55));body.position.y=1.05;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),mat(0xd6a88c));head.position.y=1.95;head.castShadow=true;player.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.36,16,8,0,Math.PI*2,0,Math.PI*.55),mat(0x20242d));hair.position.y=2.08;player.add(hair);
+const npc=new THREE.Group();npc.position.set(-7,0,4);scene.add(npc);const nbody=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,6,12),mat(0x8b526b));nbody.position.y=1;npc.add(nbody);const nhead=new THREE.Mesh(new THREE.SphereGeometry(.31,16,12),mat(0xe2b99a));nhead.position.y=1.9;npc.add(nhead);const halo=new THREE.Mesh(new THREE.TorusGeometry(.8,.035,8,32),new THREE.MeshBasicMaterial({color:0x70f1dc}));halo.rotation.x=Math.PI/2;halo.position.y=2.8;npc.add(halo);
+player.position.set(3,0,24);let yaw=Math.PI,pitch=-.08,third=true,velY=0,onGround=true,clock=17.7,started=false,locked=false,quest=0;
+const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.code==='KeyV'&&started){third=!third;toast(third?'Third-person view':'First-person view')}if(e.code==='KeyE'&&started)interact()});addEventListener('keyup',e=>keys[e.code]=false);
+renderer.domElement.addEventListener('click',()=>{if(started&&!locked)renderer.domElement.requestPointerLock()});document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
+document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0024;pitch=Math.max(-1.15,Math.min(1.15,pitch-e.movementY*.002))}});
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2600)}
+function interact(){if(player.position.distanceTo(npc.position)<3.2){if(quest===0){quest=1;document.getElementById('objective').textContent='A message from a stranger';document.getElementById('description').textContent='The resident mentioned a strange symbol near the old fountain. Investigate the plaza.';toast('Resident: “You are new here, right? Be careful after sunset.”')}else if(quest===1&&player.position.distanceTo(new THREE.Vector3(0,0,-23))<7){quest=2;document.getElementById('objective').textContent='The first clue';document.getElementById('description').textContent='A faint symbol is carved into the fountain. Your phone vibrates: Unknown number — “You have been here three days.”';toast('CLUE DISCOVERED · THE HETHRA SYMBOL')}else toast('There is nothing new to say.')}else if(player.position.distanceTo(new THREE.Vector3(0,0,-23))<5){if(quest===1){quest=2;document.getElementById('objective').textContent='The first clue';document.getElementById('description').textContent='Your phone vibrates. Unknown number: “You have been here three days. Look beneath the city.”';toast('CLUE DISCOVERED · UNKNOWN MESSAGE')}else toast('A weathered symbol is carved into the stone.')}else toast('Nothing close enough to interact with.')}
+document.getElementById('start').onclick=()=>{document.getElementById('intro').style.display='none';started=true;renderer.domElement.requestPointerLock()};
+function update(dt){if(!started)return;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let dir=new THREE.Vector3();if(keys.KeyW)dir.add(forward);if(keys.KeyS)dir.sub(forward);if(keys.KeyD)dir.add(right);if(keys.KeyA)dir.sub(right);if(dir.lengthSq())dir.normalize();const speed=(keys.ShiftLeft||keys.ShiftRight)?10:5.5;player.position.addScaledVector(dir,speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-91,91);player.position.z=THREE.MathUtils.clamp(player.position.z,-91,91);if(dir.lengthSq())player.rotation.y=Math.atan2(dir.x,dir.z);if(keys.Space&&onGround){velY=7.5;onGround=false}velY-=19*dt;player.position.y+=velY*dt;if(player.position.y<0){player.position.y=0;velY=0;onGround=true}
+const target=player.position.clone().add(new THREE.Vector3(0,third?2.5:2.0,0));const look=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));if(third){const desired=target.clone().addScaledVector(look,-6.5);desired.y+=1.1;camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target)}else{camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(target.clone().addScaledVector(look,10))}
+const near=player.position.distanceTo(npc.position)<3.2||player.position.distanceTo(new THREE.Vector3(0,0,-23))<5;document.getElementById('hint').classList.toggle('show',near);clock+=dt*.025;const mins=Math.floor((clock%1)*60).toString().padStart(2,'0');document.getElementById('clock').textContent=Math.floor(clock).toString().padStart(2,'0')+':'+mins;
+}
+let prev=performance.now();function loop(now){const dt=Math.min((now-prev)/1000,.04);prev=now;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
