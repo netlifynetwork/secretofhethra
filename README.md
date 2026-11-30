@@ -4,7 +4,7 @@ An original third-person / first-person open-world anime-inspired action-adventu
 
 ## Project status
 
-**Pre-production / Unreal project setup.** This repository currently contains project documentation and setup files. It does not yet contain a playable Unreal Engine project or a Windows executable.
+**Early C++ foundation committed for Unreal Engine 5.8.4.** The repository now contains a project descriptor, game module, player movement/camera prototype, input bindings and a Windows packaging workflow template. It has not yet been compiled or packaged, and there is no Windows executable yet.
 
 ## First playable milestone
 
@@ -21,7 +21,7 @@ Later milestones expand into vehicles, shops, phone, relationships, districts, s
 
 ## Requirements
 
-- Unreal Engine 5.8.x (target the latest installed 5.8 hotfix; 5.8.4 is the latest hotfix verified for this setup)
+- Unreal Engine 5.8.4
 - Windows 10/11 64-bit
 - Visual Studio 2022 v17.14 or newer, with Desktop development with C++ and Game development with C++ workloads
 - DirectX 12-capable GPU
@@ -29,6 +29,7 @@ Later milestones expand into vehicles, shops, phone, relationships, districts, s
 ## Repository layout
 
 - `Docs/` — design, roadmap and build notes
+- `Source/` — C++ game module and player prototype
 - `Config/`, `Content/`, `Source/` — Unreal project directories
 - `.github/workflows/` — CI/build automation
 
